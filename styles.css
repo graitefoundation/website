@@ -47,3 +47,99 @@ h3{font-size:26px}
 .days p{color:var(--muted)}
 @media(max-width:850px){.top .wrap{flex-direction:column;align-items:flex-start;padding-top:12px;padding-bottom:14px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.grid,.cols{grid-template-columns:1fr}.hero{padding:70px 0}.links{gap:12px}.wrap{padding:0 20px}}
+
+/* Responsive Side Navigation */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.nav-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+}
+
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 17, 38, 0.55);
+  z-index: 998;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.nav-backdrop.open {
+  opacity: 1;
+}
+
+.side-nav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(300px, 82vw);
+  height: 100dvh;
+  background: #091126;
+  color: #ffffff;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.28);
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+.side-nav.open {
+  transform: translateX(0);
+}
+
+.side-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.nav-close {
+  background: none;
+  border: 0;
+  color: #ffffff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.side-links {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+.side-links a {
+  color: #d6ddf0;
+  text-decoration: none;
+  padding: 14px 4px;
+  font-size: 1.05rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.side-links a[aria-current="page"],
+.side-links a:hover {
+  color: #4fd3e6;
+}
+
+@media (max-width: 900px) {
+  .top .links {
+    display: none;
+  }
+  .nav-toggle {
+    display: flex;
+  }
+}
