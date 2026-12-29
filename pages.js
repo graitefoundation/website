@@ -36,14 +36,19 @@
 
   async function loadPage(pageFile, pushHistory = true) {
     const target = mainEl();
-    if (!target) return;
+    if (!target) {
+      console.error("Missing <main id='main-content'> in index.html");
+      return;
+    }
 
-    const cleanFile = (pageFile || "index.html").split("?")[0].split("#")[0].split("/").pop() || "index.html";
+    const cleanFile =
+      (pageFile || "index.html").split("?")[0].split("#")[0].split("/").pop() ||
+      "index.html";
     const fetchFile = cleanFile === "index.html" ? "home.html" : cleanFile;
 
     try {
-      const res = await fetch(fetchFile, { cache: "no-cache" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch(fetchFile, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${fetchFile}`);
 
       target.innerHTML = await res.text();
 
@@ -53,7 +58,8 @@
         (h1 ? `${h1.textContent.trim()} | GRAITE` : "GRAITE");
 
       if (pushHistory) {
-        const stateUrl = cleanFile === "index.html" ? "index.html" : `index.html?page=${cleanFile}`;
+        const stateUrl =
+          cleanFile === "index.html" ? "/" : `/?page=${cleanFile}`;
         history.pushState({ page: cleanFile }, document.title, stateUrl);
       }
 
@@ -61,6 +67,7 @@
       runInlineScripts(target);
       window.scrollTo({ top: 0, behavior: "instant" });
 
+      // Close mobile drawer if open
       const closeBtn = document.querySelector(".nav-close");
       if (closeBtn && document.querySelector("#side-nav.open")) {
         closeBtn.click();
@@ -77,7 +84,7 @@
     }
   }
 
-  // Intercept both nav links (data-page) and any internal .html links inside fragments
+  // Handle all nav clicks cleanly
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[href]");
     if (!link) return;
@@ -95,6 +102,7 @@
       return;
     }
 
+    // 1. Direct data-page attribute from layout.js
     const dataPage = link.getAttribute("data-page");
     if (dataPage) {
       e.preventDefault();
@@ -102,20 +110,28 @@
       return;
     }
 
+    // 2. Links with ?page=something.html
+    if (href.includes("?page=")) {
+      e.preventDefault();
+      const urlObj = new URL(href, location.origin);
+      const p = urlObj.searchParams.get("page") || "index.html";
+      loadPage(p, true);
+      return;
+    }
+
+    // 3. Plain internal .html links inside page fragments
     if (href.split("?")[0].split("#")[0].endsWith(".html")) {
       e.preventDefault();
       loadPage(href, true);
     }
   });
 
-  // Browser Back / Forward
   window.addEventListener("popstate", (e) => {
     const params = new URLSearchParams(location.search);
     const page = (e.state && e.state.page) || params.get("page") || "index.html";
     loadPage(page, false);
   });
 
-  // Initial load
   document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(location.search);
     const page = params.get("page") || "index.html";
