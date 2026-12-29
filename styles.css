@@ -142,4 +142,42 @@ h3{font-size:26px}
   .nav-toggle {
     display: flex;
   }
+
+
+/* Header row alignment & visible hamburger icon */
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav-toggle {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.nav-toggle span {
+  background: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .top .wrap {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .top .brand {
+    min-width: 0;
+  }
+
+  .top .brand small {
+    font-size: 0.62rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
