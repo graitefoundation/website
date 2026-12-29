@@ -1,83 +1,120 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Contact and collaborate | GRAITE — Global Research in AI Technologies &amp; Engineering</title>
-  <meta name="description" content="GRAITE — Global Research in AI Technologies &amp; Engineering: research, trainings and applied projects.">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div id="site-header"></div>
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Enquiries</span>
+    <h1>Contact and collaborate</h1>
+    <p>Get in touch about research, training, commercial projects, or partnerships.</p>
+  </div>
+</section>
 
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <span class="eyebrow">Enquiries</span>
-        <h1>Contact and collaborate</h1>
-        <p>Get in touch about research, training, commercial projects, or partnerships.</p>
-      </div>
-    </section>
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">Online enquiry</span>
+    <h2>Send a message</h2>
+    <p class="lead">Send us a message and our team will get back to you shortly.</p>
 
-    <section class="section">
-      <div class="wrap">
-        <span class="eyebrow">Online enquiry</span>
-        <h2>Send a message</h2>
-        <p class="lead">This form is configured for Netlify Forms and will submit online after the site is deployed with form detection enabled.</p>
+    <form class="form" id="graite-contact-form" name="graite-contact">
+      <p class="hp">
+        <label>Do not fill this field
+          <input name="bot-field" tabindex="-1" autocomplete="off">
+        </label>
+      </p>
 
-        <form class="form" name="graite-contact" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value="graite-contact">
+      <label>Your name
+        <input type="text" name="name" required maxlength="100" autocomplete="name">
+      </label>
 
-          <p class="hp">
-            <label>Do not fill this field
-              <input name="bot-field" tabindex="-1" autocomplete="off">
-            </label>
-          </p>
+      <label>Email
+        <input type="email" name="email" required maxlength="150" autocomplete="email">
+      </label>
 
-          <label>Your name
-            <input type="text" name="name" required maxlength="100" autocomplete="name">
-          </label>
+      <label>Area of interest
+        <select name="area">
+          <option>Research</option>
+          <option>Trainings</option>
+          <option>Projects</option>
+          <option>Partnership</option>
+        </select>
+      </label>
 
-          <label>Email
-            <input type="email" name="email" required maxlength="150" autocomplete="email">
-          </label>
+      <label>Programme (optional)
+        <input type="text" name="programme" id="programme" maxlength="120">
+      </label>
 
-          <label>Area of interest
-            <select name="area">
-              <option>Research</option>
-              <option>Trainings</option>
-              <option>Projects</option>
-              <option>Partnership</option>
-            </select>
-          </label>
+      <label>Message
+        <textarea name="message" rows="6" required maxlength="3000"></textarea>
+      </label>
 
-          <label>Programme (optional)
-            <input type="text" name="programme" id="programme" maxlength="120">
-          </label>
+      <button class="btn" type="submit" id="contact-submit-btn">Send enquiry →</button>
+      <p id="contact-status" style="margin-top: 12px;"></p>
+    </form>
 
-          <label>Message
-            <textarea name="message" rows="6" required maxlength="3000"></textarea>
-          </label>
+    <script>
+      // Auto-fill programme from URL query param (?programme=...)
+      const params = new URLSearchParams(location.search);
+      const programme = params.get('programme');
+      if (programme) {
+        const progInput = document.getElementById('programme');
+        const areaSelect = document.querySelector('[name="area"]');
+        if (progInput) progInput.value = programme.trim();
+        if (areaSelect) areaSelect.value = 'Trainings';
+      }
 
-          <button class="btn" type="submit">Send enquiry →</button>
-        </form>
+      // Handle form submission to Cloudflare Worker
+      document.getElementById('graite-contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const btn = document.getElementById('contact-submit-btn');
+        const status = document.getElementById('contact-status');
 
-        <script>
-          const params = new URLSearchParams(location.search);
-          const programme = params.get('programme');
-          if (programme) {
-            const progInput = document.getElementById('programme');
-            const areaSelect = document.querySelector('[name="area"]');
-            if (progInput) progInput.value = programme.trim();
-            if (areaSelect) areaSelect.value = 'Trainings';
+        // Honeypot spam check: silently ignore bots
+        if (form['bot-field'].value.trim() !== '') {
+          form.reset();
+          status.textContent = 'Thank you! Your enquiry has been sent.';
+          return;
+        }
+
+        const area = form.area.value;
+        const prog = form.programme.value.trim();
+        const subject = prog ? `${area} - ${prog}` : area;
+
+        const payload = {
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          phone: '',
+          subject: subject,
+          message: form.message.value.trim(),
+        };
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        status.textContent = '';
+
+        try {
+          const res = await fetch('https://graite-forms-api.graitefoundation.workers.dev/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const result = await res.json();
+
+          if (res.ok && result.ok) {
+            status.textContent = 'Thank you! Your enquiry has been submitted successfully.';
+            status.style.color = '#16a34a';
+            form.reset();
+            // Optional: uncomment the line below later to redirect to /thank-you/
+            // window.location.href = '/thank-you/';
+          } else {
+            status.textContent = result.error || 'Something went wrong. Please try again.';
+            status.style.color = '#dc2626';
           }
-        </script>
-      </div>
-    </section>
-  </main>
-
- 
-  <div id="site-footer"></div>
-  <script src="layout.js"></script>
-</body> 
-</html>
+        } catch (err) {
+          status.textContent = 'Network error. Please check your connection and try again.';
+          status.style.color = '#dc2626';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send enquiry →';
+        }
+      });
+    </script>
+  </div>
+</section>
