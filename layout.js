@@ -1,20 +1,23 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const page = location.pathname.split("/").pop() || "index.html";
+  const params = new URLSearchParams(location.search);
+  const currentPage = params.get("page") || "index.html";
 
   const navItems = [
-    { href: "index.html", label: "Home" },
-    { href: "research.html", label: "Research" },
-    { href: "trainings.html", label: "Trainings" },
-    { href: "projects.html", label: "Projects" },
-    { href: "about.html", label: "About" },
-    { href: "board.html", label: "Board" },
-    { href: "contact.html", label: "Contact" },
+    { file: "index.html", href: "index.html", label: "Home" },
+    { file: "research.html", href: "index.html?page=research.html", label: "Research" },
+    { file: "trainings.html", href: "index.html?page=trainings.html", label: "Trainings" },
+    { file: "projects.html", href: "index.html?page=projects.html", label: "Projects" },
+    { file: "about.html", href: "index.html?page=about.html", label: "About" },
+    { file: "board.html", href: "index.html?page=board.html", label: "Board" },
+    { file: "contact.html", href: "index.html?page=contact.html", label: "Contact" },
   ];
 
   const linksHtml = navItems
     .map(
       (item) =>
-        `<a href="${item.href}"${page === item.href ? ' aria-current="page"' : ""}>${item.label}</a>`
+        `<a href="${item.href}" data-page="${item.file}"${
+          currentPage === item.file ? ' aria-current="page"' : ""
+        }>${item.label}</a>`
     )
     .join("");
 
@@ -24,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     headerEl.innerHTML = `
       <header class="top">
         <div class="wrap">
-          <a href="index.html" class="brand" aria-label="GRAITE — Global Research in AI Technologies &amp; Engineering">
+          <a href="index.html" data-page="index.html" class="brand" aria-label="GRAITE — Global Research in AI Technologies &amp; Engineering">
             <span class="wordmark">GRAITE</span>
             <small>GLOBAL RESEARCH IN AI TECHNOLOGIES &amp; ENGINEERING</small>
           </a>
@@ -60,7 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
       drawer.hidden = !open;
       backdrop.hidden = !open;
       toggle.setAttribute("aria-expanded", String(open));
-      // Small tick so CSS transition runs smoothly
       requestAnimationFrame(() => {
         drawer.classList.toggle("open", open);
         backdrop.classList.toggle("open", open);
@@ -87,7 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
             <small>© 2026 GRAITE Foundation. All rights reserved.</small>
           </div>
           <div>
-            <a href="contact.html">Contact</a> · <a href="board.html">Governance</a> · <a href="index.html">Home</a>
+            <a href="index.html?page=contact.html" data-page="contact.html">Contact</a> ·
+            <a href="index.html?page=board.html" data-page="board.html">Governance</a> ·
+            <a href="index.html" data-page="index.html">Home</a>
           </div>
         </div>
       </footer>
