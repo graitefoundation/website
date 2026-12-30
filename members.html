@@ -1,12 +1,181 @@
-<section class="section">
+<style>
+  /* Professional Confirmation Popup Modal */
+  .graite-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    animation: graiteFadeIn 0.2s ease-out;
+  }
+  .graite-modal-overlay.show {
+    display: flex;
+  }
+  .graite-modal {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    padding: 28px 26px 22px;
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+    animation: graiteSlideUp 0.25s ease-out;
+  }
+  .graite-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    color: #64748b;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .graite-modal-close:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .graite-check-circle {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .graite-modal h3 {
+    margin: 0 0 8px;
+    font-size: 1.35rem;
+    color: #0f172a;
+  }
+  .graite-modal p {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .graite-member-badge {
+    background: #f8fafc;
+    border: 1px dashed #2563eb;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 0 18px;
+  }
+  .graite-member-badge span {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+  .graite-member-badge strong {
+    font-size: 1.25rem;
+    color: #1d4ed8;
+    letter-spacing: 0.03em;
+  }
+  .graite-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .graite-btn-linkedin {
+    display: inline-block;
+    background: #0a66c2;
+    color: #ffffff;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .graite-btn-linkedin:hover {
+    background: #084d93;
+  }
+  .graite-btn-done {
+    background: #f1f5f9;
+    color: #334155;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .graite-btn-done:hover {
+    background: #e2e8f0;
+  }
+  .graite-auto-note {
+    margin-top: 12px !important;
+    font-size: 0.8rem !important;
+    color: #94a3b8 !important;
+    margin-bottom: 0 !important;
+  }
+  .graite-progress-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background: #e2e8f0;
+  }
+  .graite-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: #2563eb;
+    transform-origin: left;
+  }
+  @keyframes graiteFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes graiteSlideUp {
+    from { transform: translateY(16px) scale(0.98); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes graiteCountdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+</style>
+
+<section class="hero">
   <div class="wrap">
     <span class="eyebrow">Membership</span>
     <h1>Join GRAITE Foundation</h1>
-    <p>Become part of our growing community of researchers, educators, technologists, and innovators.</p> 
+    <p>Become part of our growing community of researchers, educators, technologists, and innovators.</p>
+  </div>
+</section>
 
-    <p>Fill out the form below to apply for membership. Our team will review your details and get back to you shortly.</p> 
-  </div> 
-  <div class="wrap">  
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">Online registration</span>
+    <h2>Member Registration</h2>
+    <p class="lead">Fill out the form below to apply for membership, or register instantly using your LinkedIn profile.</p>
+
+    <div style="margin: 20px 0 28px;">
+      <a href="https://graite-forms-api.graitefoundation.workers.dev/api/linkedin/start"
+         style="display:inline-flex; align-items:center; gap:10px; background:#0A66C2; color:#fff; padding:12px 22px; border-radius:6px; text-decoration:none; font-weight:600;">
+        Join with LinkedIn
+      </a>
+      <p style="font-size:0.9rem; opacity:0.8; margin-top:8px;">Or fill out the registration form manually below.</p>
+    </div>
+
     <form class="form" id="graite-member-form" name="graite-member">
       <p class="hp">
         <label>Do not fill this field
@@ -34,6 +203,10 @@
         <input type="text" name="city" maxlength="100" autocomplete="address-level2">
       </label>
 
+      <label>LinkedIn profile URL (optional)
+        <input type="url" name="linkedinUrl" placeholder="https://www.linkedin.com/in/yourprofile" maxlength="200">
+      </label>
+
       <label>Membership type
         <select name="membershipType" id="membershipType">
           <option value="Individual">Individual</option>
@@ -48,75 +221,185 @@
       </label>
 
       <button class="btn" type="submit" id="member-submit-btn">Submit registration →</button>
-      <p id="member-status" style="margin-top: 12px;"></p>
+      <p id="member-error" style="margin-top: 12px; color: #dc2626;"></p>
     </form>
-
-    <script>
-      // Optional: pre-select membership type from URL query param (?type=Student)
-      const params = new URLSearchParams(location.search);
-      const typeParam = params.get('type');
-      if (typeParam) {
-        const typeSelect = document.getElementById('membershipType');
-        if (typeSelect) {
-          const match = Array.from(typeSelect.options).find(
-            (opt) => opt.value.toLowerCase() === typeParam.trim().toLowerCase()
-          );
-          if (match) typeSelect.value = match.value;
-        }
-      }
-
-      // Handle form submission to Cloudflare Worker
-      document.getElementById('graite-member-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const form = e.target;
-        const btn = document.getElementById('member-submit-btn');
-        const status = document.getElementById('member-status');
-
-        // Honeypot spam check: silently ignore bots
-        if (form['bot-field'].value.trim() !== '') {
-          form.reset();
-          status.textContent = 'Thank you! Your registration has been submitted.';
-          return;
-        }
-
-        const payload = {
-          fullName: form.fullName.value.trim(),
-          email: form.email.value.trim(),
-          phone: form.phone.value.trim(),
-          organization: form.organization.value.trim(),
-          city: form.city.value.trim(),
-          membershipType: form.membershipType.value,
-          notes: form.notes.value.trim(),
-        };
-
-        btn.disabled = true;
-        btn.textContent = 'Submitting...';
-        status.textContent = '';
-
-        try {
-          const res = await fetch('https://graite-forms-api.graitefoundation.workers.dev/api/member', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          const result = await res.json();
-
-          if (res.ok && result.ok) {
-            status.textContent = 'Thank you! Your membership registration has been submitted successfully.';
-            status.style.color = '#16a34a';
-            form.reset();
-          } else {
-            status.textContent = result.error || 'Something went wrong. Please try again.';
-            status.style.color = '#dc2626';
-          }
-        } catch (err) {
-          status.textContent = 'Network error. Please check your connection and try again.';
-          status.style.color = '#dc2626';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Submit registration →';
-        }
-      });
-    </script>
   </div>
 </section>
+
+<!-- Confirmation Modal Popup -->
+<div class="graite-modal-overlay" id="graite-success-modal" role="dialog" aria-modal="true" aria-labelledby="graite-modal-title">
+  <div class="graite-modal">
+    <button class="graite-modal-close" id="graite-modal-close" aria-label="Close popup">&times;</button>
+    <div class="graite-check-circle">&#10003;</div>
+    <h3 id="graite-modal-title">Welcome to GRAITE Foundation!</h3>
+    <p id="graite-modal-message">Your membership registration has been received. A confirmation email has been sent to your inbox.</p>
+
+    <div class="graite-member-badge" id="graite-member-badge">
+      <span>Your Membership Number</span>
+      <strong id="graite-modal-member-id">—</strong>
+    </div>
+
+    <div class="graite-modal-actions">
+      <a class="graite-btn-linkedin" href="https://www.linkedin.com/company/graite-foundation/" target="_blank" rel="noopener">
+        Follow GRAITE Foundation on LinkedIn →
+      </a>
+      <button class="graite-btn-done" id="graite-modal-done">Close</button>
+    </div>
+
+    <p class="graite-auto-note" id="graite-auto-note">This window will close automatically in 5 seconds.</p>
+    <div class="graite-progress-bar">
+      <div class="graite-progress-fill" id="graite-progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modalOverlay = document.getElementById('graite-success-modal');
+  const modalTitle = document.getElementById('graite-modal-title');
+  const modalMemberId = document.getElementById('graite-modal-member-id');
+  const modalMessage = document.getElementById('graite-modal-message');
+  const memberBadge = document.getElementById('graite-member-badge');
+  const progressFill = document.getElementById('graite-progress-fill');
+  const autoNote = document.getElementById('graite-auto-note');
+  let modalTimer = null;
+  let countdownInterval = null;
+
+  function closeSuccessModal() {
+    modalOverlay.classList.remove('show');
+    if (modalTimer) clearTimeout(modalTimer);
+    if (countdownInterval) clearInterval(countdownInterval);
+  }
+
+  function openSuccessModal(memberId, customMessage, customTitle) {
+    modalTitle.textContent = customTitle || 'Welcome to GRAITE Foundation!';
+    modalMessage.textContent =
+      customMessage ||
+      'Your membership registration has been received. A confirmation email has been sent to your inbox.';
+
+    if (memberId) {
+      modalMemberId.textContent = memberId;
+      memberBadge.style.display = 'block';
+    } else {
+      memberBadge.style.display = 'none';
+    }
+
+    // Restart 5-second progress bar animation
+    progressFill.style.animation = 'none';
+    void progressFill.offsetWidth; // trigger reflow
+    progressFill.style.animation = 'graiteCountdown 5s linear forwards';
+
+    let secondsLeft = 5;
+    autoNote.textContent = `This window will close automatically in ${secondsLeft} seconds.`;
+    if (countdownInterval) clearInterval(countdownInterval);
+    countdownInterval = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) {
+        autoNote.textContent = `This window will close automatically in ${secondsLeft} second${secondsLeft === 1 ? '' : 's'}.`;
+      }
+    }, 1000);
+
+    modalOverlay.classList.add('show');
+
+    if (modalTimer) clearTimeout(modalTimer);
+    modalTimer = setTimeout(closeSuccessModal, 5000);
+  }
+
+  // Close triggers: X button, Close button, clicking outside, or Escape key
+  document.getElementById('graite-modal-close').addEventListener('click', closeSuccessModal);
+  document.getElementById('graite-modal-done').addEventListener('click', closeSuccessModal);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeSuccessModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('show')) {
+      closeSuccessModal();
+    }
+  });
+
+  // URL params: pre-select membership type & handle LinkedIn OAuth redirect
+  const params = new URLSearchParams(location.search);
+  const typeParam = params.get('type');
+  if (typeParam) {
+    const typeSelect = document.getElementById('membershipType');
+    if (typeSelect) {
+      const match = Array.from(typeSelect.options).find(
+        (opt) => opt.value.toLowerCase() === typeParam.trim().toLowerCase()
+      );
+      if (match) typeSelect.value = match.value;
+    }
+  }
+
+  if (params.get('linkedin') === 'success') {
+    const memberId = params.get('id') || '';
+    const isDuplicate = params.get('duplicate') === '1';
+    openSuccessModal(
+      memberId,
+      isDuplicate
+        ? 'This email is already registered with GRAITE Foundation. Here is your existing Membership Number.'
+        : 'You are now registered via LinkedIn! A welcome email with your details has been sent to your inbox.',
+      isDuplicate ? 'Already Registered!' : 'Welcome to GRAITE Foundation!'
+    );
+  }
+
+  // Handle manual form submission
+  document.getElementById('graite-member-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('member-submit-btn');
+    const errorEl = document.getElementById('member-error');
+
+    // Honeypot spam check
+    if (form['bot-field'].value.trim() !== '') {
+      form.reset();
+      openSuccessModal('', 'Thank you! Your registration has been submitted.');
+      return;
+    }
+
+    const linkedinUrl = form.linkedinUrl ? form.linkedinUrl.value.trim() : '';
+    const rawNotes = form.notes.value.trim();
+    const combinedNotes = linkedinUrl
+      ? `${rawNotes ? rawNotes + '\n' : ''}LinkedIn: ${linkedinUrl}`
+      : rawNotes;
+
+    const payload = {
+      fullName: form.fullName.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      organization: form.organization.value.trim(),
+      city: form.city.value.trim(),
+      membershipType: form.membershipType.value,
+      notes: combinedNotes,
+    };
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    errorEl.textContent = '';
+
+    try {
+      const res = await fetch('https://graite-forms-api.graitefoundation.workers.dev/api/member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+
+      if (res.ok && result.ok) {
+        form.reset();
+        openSuccessModal(
+          result.membershipId || '',
+          result.duplicate
+            ? 'This email is already registered with GRAITE Foundation. Here is your existing Membership Number.'
+            : null,
+          result.duplicate ? 'Already Registered!' : 'Welcome to GRAITE Foundation!'
+        );
+      } else {
+        errorEl.textContent = result.error || 'Something went wrong. Please try again.';
+      }
+    } catch (err) {
+      errorEl.textContent = 'Network error. Please check your connection and try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit registration →';
+    }
+  });
+</script>
