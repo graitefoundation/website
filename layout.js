@@ -5,10 +5,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const navItems = [
     { file: "index.html", href: "index.html", label: "Home" },
     { file: "research.html", href: "index.html?page=research.html", label: "Research" },
-    { file: "trainings.html", href: "index.html?page=trainings.html", label: "Trainings" },
+    { file: "education.html", href: "index.html?page=education.html", label: "Education" },
     { file: "projects.html", href: "index.html?page=projects.html", label: "Projects" },
     { file: "about.html", href: "index.html?page=about.html", label: "About" },
-    { file: "board.html", href: "index.html?page=board.html", label: "Board" },
+    { file: "governance.html", href: "index.html?page=governance.html", label: "Governance" },
+    { file: "members.html", href: "index.html?page=members.html", label: "Members" },
     { file: "contact.html", href: "index.html?page=contact.html", label: "Contact" },
   ];
 
@@ -20,6 +21,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }>${item.label}</a>`
     )
     .join("");
+
+  const navItemsPolicy = [
+    { file: "privacy.html", href: "index.html?page=privacy.html", label: "Privacy " },
+    { file: "terms.html", href: "index.html?page=terms.html", label: "Terms of use" },
+    { file: "disclaimer.html", href: "index.html?page=disclaimer.html", label: "Disclaimer" },
+    { file: "legal.html", href: "index.html?page=legal.html", label: "Legal" },
+  ];
+
+const linksPolicy = navItemsPolicy
+    .map(
+      (item) =>
+        `<a href="${item.href}" data-page="${item.file}"${
+          currentPage === item.file ? ' aria-current="page"' : ""
+        }>${item.label}</a>`
+    )
+    .join("");
+
+  
 
   // Inject Header + Mobile Side Nav
   const headerEl = document.getElementById("site-header");
@@ -85,13 +104,19 @@ document.addEventListener("DOMContentLoaded", () => {
       <footer class="foot">
         <div class="wrap">
           <div>
-            <b>GRAITE</b> · Global Research in AI Technologies &amp; Engineering<br>
-            <small>© 2026 GRAITE Foundation. All rights reserved.</small>
-          </div>
-          <div>
-            <a href="index.html?page=contact.html" data-page="contact.html">Contact</a> ·
-            <a href="index.html?page=board.html" data-page="board.html">Governance</a> ·
-            <a href="index.html" data-page="index.html">Home</a>
+           Global Research in AI Technologies &amp; Engineering <br>
+                     
+      <nav class="links" aria-label="Main navigation">
+            ${linksHtml}  
+          </nav>
+
+      <nav class="links" aria-label="Main navigation">
+              ${linksPolicy} 
+          </nav>
+
+      </div>
+          <div><small>GRAITE Foundation ( Public Trust, Non Profit ).  <br>
+          <small>© 2026  All rights reserved.</small>
           </div>
         </div>
       </footer>

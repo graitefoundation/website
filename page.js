@@ -5,11 +5,16 @@
     "index.html": "GRAITE — Global Research in AI Technologies & Engineering",
     "home.html": "GRAITE — Global Research in AI Technologies & Engineering",
     "research.html": "Research across boundaries | GRAITE",
-    "trainings.html": "Trainings | GRAITE",
+    "education.html": "Education, Trainings and Capacity Building | GRAITE",
     "projects.html": "Applied R&D and development | GRAITE",
     "about.html": "About | GRAITE",
-    "board.html": "Leadership and governance | GRAITE",
+    "governance.html": "Leadership and Governance | GRAITE",
+    "events.html": "Events | GRAITE",
     "contact.html": "Contact and collaborate | GRAITE",
+    "members.html": "Members  | GRAITE",
+    "privacy.html": "Privacy  | GRAITE",
+    "terms.html": "Terms  | GRAITE",
+    "legal.html": "Legal  | GRAITE",
   };
 
   function setActiveLink(pageFile) {
