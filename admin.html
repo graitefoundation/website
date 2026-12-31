@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAITE Foundation — Admin Portal</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --sidebar: #0f172a;
+      --sidebar-text: #cbd5e1;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Login */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    .login-card h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+    /* Layout */
+    #app { display: none; min-height: 100vh; }
+    #app.active { display: flex; }
+
+    aside {
+      width: 240px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 0 12px 20px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+    .nav-section {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      padding: 12px 12px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--sidebar-text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .nav-btn .soon {
+      font-size: 0.65rem;
+      background: #334155;
+      color: #cbd5e1;
+      padding: 2px 6px;
+      border-radius: 99px;
+    }
+    .logout-btn {
+      margin-top: auto;
+      background: #1e293b;
+      color: #f8fafc;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .logout-btn:hover { background: #334155; }
+
+    main {
+      flex: 1;
+      padding: 28px 32px;
+      overflow-x: auto;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .page-header h2 { font-size: 1.5rem; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .kpi .label { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi .value { font-size: 1.8rem; font-weight: 700; }
+
+    /* Cards & Forms */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel h3 { font-size: 1.05rem; margin-bottom: 14px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    button.secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .meet-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .badge.muted { background: #e2e8f0; color: #334155; }
+    .badge.full { background: var(--danger-bg); color: var(--danger); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 16px;
+      overflow-y: auto;
+      z-index: 900;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 900px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-strip {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .stat-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .item-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+      z-index: 999;
+    }
+    .toast.show { display: block; }
+    .empty { color: var(--muted); font-size: 0.9rem; padding: 14px 0; }
+    .err { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>GRAITE Admin Portal</h1>
+      <p>Enter your Admin Key to manage trainings, batches, bookings, members, and contacts.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminKeyInput">Admin Key</label>
+          <input type="password" id="adminKeyInput" placeholder="Enter ADMIN_KEY" required />
+        </div>
+        <button type="submit" class="primary" style="width:100%; margin-top:8px;">Sign In</button>
+        <div id="loginError" class="err"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app">
+    <aside>
+      <div class="brand">GRAITE Admin</div>
+
+      <div class="nav-section">Overview</div>
+      <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+
+      <div class="nav-section">Programs</div>
+      <button class="nav-btn" onclick="showTab('trainings', this)">Trainings</button>
+      <button class="nav-btn" onclick="showTab('batches', this)">Batches</button>
+      <button class="nav-btn" onclick="showTab('bookings', this)">Bookings</button>
+
+      <div class="nav-section">People</div>
+      <button class="nav-btn" onclick="showTab('members', this)">Members</button>
+      <button class="nav-btn" onclick="showTab('contacts', this)">Contacts</button>
+
+      <div class="nav-section">Coming Soon</div>
+      <button class="nav-btn" onclick="showTab('trainers', this)">Trainers <span class="soon">Soon</span></button>
+      <button class="nav-btn" onclick="showTab('feedback', this)">Feedback <span class="soon">Soon</span></button>
+
+      <button class="logout-btn" onclick="logout()">Sign Out</button>
+    </aside>
+
+    <main>
+      <div class="page-header">
+        <h2 id="pageTitle">Dashboard</h2>
+        <button class="secondary" onclick="loadOverview()">Refresh Data</button>
+      </div>
+
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="section active">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Total Trainings</div><div class="value" id="kpiTrainings">0</div></div>
+          <div class="kpi"><div class="label">Open Batches</div><div class="value" id="kpiBatches">0</div></div>
+          <div class="kpi"><div class="label">Total Bookings</div><div class="value" id="kpiBookings">0</div></div>
+          <div class="kpi"><div class="label">Members</div><div class="value" id="kpiMembers">0</div></div>
+          <div class="kpi"><div class="label">Contacts</div><div class="value" id="kpiContacts">0</div></div>
+        </div>
+        <div class="panel">
+          <h3>Recent Bookings</h3>
+          <div class="table-wrap" id="recentBookingsWrap"></div>
+        </div>
+      </section>
+
+      <!-- Trainings -->
+      <section id="tab-trainings" class="section">
+        <div class="panel">
+          <h3>Create New Training Master</h3>
+          <form id="trainingForm" class="form-grid">
+            <div class="field"><label>Title *</label><input id="tTitle" required placeholder="e.g., Applied AI with Python" /></div>
+            <div class="field"><label>Slug *</label><input id="tSlug" required placeholder="e.g., applied-ai-python" /></div>
+            <div class="field"><label>Level</label>
+              <select id="tLevel"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+            </div>
+            <div class="field"><label>Format</label>
+              <select id="tFormat"><option selected>Live Online</option><option>In-Person</option><option>Hybrid</option></select>
+            </div>
+            <div class="field"><label>Duration (Days)</label><input id="tDays" type="number" value="5" min="1" /></div>
+            <div class="field"><label>Duration (Hours)</label><input id="tHours" type="number" step="0.5" value="10" min="0.5" /></div>
+            <div class="field"><label>Fee (INR, 0 = Free)</label><input id="tFee" type="number" value="0" min="0" /></div>
+            <div class="field full"><label>Short Summary</label><textarea id="tSummary" rows="2" placeholder="Concise description shown on trainings.html"></textarea></div>
+            <div class="field"><label>Prerequisites (one bullet per line)</label><textarea id="tPrereq" rows="3" placeholder="Basic Python knowledge&#10;Laptop with VS Code installed"></textarea></div>
+            <div class="field"><label>What is Not Included (one bullet per line)</label><textarea id="tNotIncl" rows="3" placeholder="Paid API credits&#10;1-on-1 custom project consulting"></textarea></div>
+            <div class="field full"><button type="submit" class="primary" style="width:max-content;">Create Training</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>All Trainings</h3>
+          <div class="table-wrap" id="trainingsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- Batches -->
+      <section id="tab-batches" class="section">
+        <div class="panel">
+          <h3>Create New Batch</h3>
+          <form id="batchForm" class="form-grid">
+            <div class="field"><label>Training *</label><select id="bTrainingId" required></select></div>
+            <div class="field"><label>Batch Code *</label><input id="bCode" required placeholder="e.g., BATCH-2027-02" /></div>
+            <div class="field"><label>Start Date *</label><input id="bStartDate" type="date" required /></div>
+            <div class="field"><label>End Date *</label><input id="bEndDate" type="date" required /></div>
+            <div class="field"><label>Start Time (IST) *</label><input id="bStartTime" type="time" value="10:00" required /></div>
+            <div class="field"><label>End Time (IST) *</label><input id="bEndTime" type="time" value="12:00" required /></div>
+            <div class="field"><label>Max Seats</label><input id="bMaxSeats" type="number" value="25" min="1" /></div>
+            <div class="field full">
+              <label>Google Meet Link (per batch)</label>
+              <div class="meet-row">
+                <input id="bMeetLink" type="url" placeholder="https://meet.google.com/xxx-xxxx-xxx" style="flex:1;" />
+                <input type="hidden" id="bCalendarEventId" />
+                <button type="button" class="secondary" onclick="generateMeetForForm(this)">Generate Meet</button>
+              </div>
+            </div>
+            <div class="field full"><button type="submit" class="primary" style="width:max-content;">Create Batch</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Manage Batches & Meet Links</h3>
+          <div class="table-wrap" id="batchesTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- Bookings -->
+      <section id="tab-bookings" class="section">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">All Bookings</h3>
+            <button class="secondary" onclick="exportBookingsCSV()">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="bookingsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- Members -->
+      <section id="tab-members" class="section">
+        <div class="panel">
+          <h3>Members Directory</h3>
+          <div class="table-wrap" id="membersTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- Contacts -->
+      <section id="tab-contacts" class="section">
+        <div class="panel">
+          <h3>Contacts & Inquiries</h3>
+          <div class="table-wrap" id="contactsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- Future Placeholders -->
+      <section id="tab-trainers" class="section">
+        <div class="panel">
+          <h3>Trainers Module (Planned)</h3>
+          <p class="empty">This section is reserved for managing instructor profiles, bios, assigned batches, and availability.</p>
+        </div>
+      </section>
+      <section id="tab-feedback" class="section">
+        <div class="panel">
+          <h3>Feedback & Surveys Module (Planned)</h3>
+          <p class="empty">This section is reserved for post-batch attendee ratings, testimonials, and NPS summaries.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Training Details Modal -->
+  <div id="trainingModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit Training Details</h3>
+        <button type="button" class="secondary" onclick="closeTrainingModal()">Close</button>
+      </div>
+
+      <div class="stat-strip" id="modalStats"></div>
+
+      <form id="editTrainingForm" class="form-grid">
+        <input type="hidden" id="etId" />
+        <div class="field"><label>Title</label><input id="etTitle" required /></div>
+        <div class="field"><label>Level</label>
+          <select id="etLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        </div>
+        <div class="field"><label>Format</label>
+          <select id="etFormat"><option>Live Online</option><option>In-Person</option><option>Hybrid</option></select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select id="etStatus"><option value="active">active</option><option value="draft">draft</option><option value="archived">archived</option></select>
+        </div>
+        <div class="field"><label>Duration (Days)</label><input id="etDays" type="number" min="1" /></div>
+        <div class="field"><label>Duration (Hours)</label><input id="etHours" type="number" step="0.5" min="0.5" /></div>
+        <div class="field"><label>Fee (INR)</label><input id="etFee" type="number" min="0" /></div>
+        <div class="field full"><label>Short Summary</label><textarea id="etSummary" rows="2"></textarea></div>
+        <div class="field"><label>Prerequisites (one bullet per line)</label><textarea id="etPrereq" rows="4"></textarea></div>
+        <div class="field"><label>What is Not Included (one bullet per line)</label><textarea id="etNotIncl" rows="4"></textarea></div>
+        <div class="field full"><button type="submit" class="primary" style="width:max-content;">Save Training Details</button></div>
+      </form>
+
+      <!-- Sessions Section -->
+      <div class="sub-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4>Training Sessions</h4>
+          <span class="badge" id="modalTotalHours">Total: 0 hrs</span>
+        </div>
+        <div id="modalSessionsList"></div>
+        <form id="addSessionForm" class="form-grid" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div class="field"><label>Order #</label><input id="sOrder" type="number" value="1" min="1" /></div>
+          <div class="field"><label>Session Title *</label><input id="sTitle" required placeholder="e.g., Day 1: Specs & Projects" /></div>
+          <div class="field"><label>Duration (minutes) *</label><input id="sDuration" type="number" value="120" min="15" step="15" required /></div>
+          <div class="field full"><label>Topics Covered (one bullet per line)</label><textarea id="sTopics" rows="2" placeholder="Topic 1&#10;Topic 2"></textarea></div>
+          <div class="field full"><label>Training Outcomes (one bullet per line)</label><textarea id="sOutcomes" rows="2" placeholder="Outcome 1&#10;Outcome 2"></textarea></div>
+          <div class="field full"><button type="submit" class="primary" style="width:max-content;">Add Session</button></div>
+        </form>
+      </div>
+
+      <!-- Taglines Section -->
+      <div class="sub-box">
+        <h4 style="margin-bottom:10px;">Training Taglines & Banners</h4>
+        <div id="modalTaglinesList"></div>
+        <form id="addTaglineForm" class="form-grid" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div class="field"><label>Order #</label><input id="tlOrder" type="number" value="1" min="1" /></div>
+          <div class="field"><label>Tag Title *</label><input id="tlTitle" required placeholder="e.g., Hands-On Labs" /></div>
+          <div class="field"><label>Banner Image URL</label><input id="tlBanner" type="url" placeholder="https://..." /></div>
+          <div class="field full"><label>Description</label><textarea id="tlDesc" rows="2" placeholder="Short highlight description"></textarea></div>
+          <div class="field full"><button type="submit" class="primary" style="width:max-content;">Add Tagline</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE = "https://graite-admin-api.graitefoundation.workers.dev";
+    let adminKey = sessionStorage.getItem("graite_admin_key") || "";
+    let state = { trainings: [], batches: [], bookings: [], sessions: [], taglines: [], members: [], contacts: [] };
+    let activeTrainingId = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function arrToLines(arr) {
+      return Array.isArray(arr) ? arr.join("\n") : "";
+    }
+
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Key": adminKey,
+          ...(options.headers || {}),
+        },
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        logout();
+        throw new Error("Invalid Admin Key.");
+      }
+      return json;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminKey = document.getElementById("adminKeyInput").value.trim();
+      document.getElementById("loginError").textContent = "";
+      try {
+        await loadOverview();
+        sessionStorage.setItem("graite_admin_key", adminKey);
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("app").classList.add("active");
+      } catch (err) {
+        document.getElementById("loginError").textContent = err.message || "Could not sign in.";
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem("graite_admin_key");
+      adminKey = "";
+      document.getElementById("app").classList.remove("active");
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("pageTitle").textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    function formatTime12(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      const ampm = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function renderGenericTable(containerId, rows, emptyMsg) {
+      const wrap = document.getElementById(containerId);
+      if (!rows || !rows.length) {
+        wrap.innerHTML = `<p class="empty">${emptyMsg}</p>`;
+        return;
+      }
+      const cols = Object.keys(rows[0]);
+      wrap.innerHTML = `
+        <table>
+          <thead><tr>${cols.map((c) => `<th>${c.replace(/_/g, " ")}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${rows.map((r) => `<tr>${cols.map((c) => `<td>${escapeHtml(r[c] ?? "")}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadOverview() {
+      const json = await apiFetch("/api/admin/overview");
+      if (!json.ok) throw new Error(json.error || "Failed to load data");
+      state = {
+        trainings: json.trainings || [],
+        batches: json.batches || [],
+        bookings: json.bookings || [],
+        sessions: json.sessions || [],
+        taglines: json.taglines || [],
+        members: json.members || [],
+        contacts: json.contacts || [],
+      };
+
+      document.getElementById("kpiTrainings").textContent = state.trainings.length;
+      document.getElementById("kpiBatches").textContent = state.batches.filter((b) => b.status === "open").length;
+      document.getElementById("kpiBookings").textContent = state.bookings.length;
+      document.getElementById("kpiMembers").textContent = state.members.length;
+      document.getElementById("kpiContacts").textContent = state.contacts.length;
+
+      const sel = document.getElementById("bTrainingId");
+      sel.innerHTML = state.trainings
+        .map((t) => `<option value="${t.id}">${escapeHtml(t.title)}</option>`)
+        .join("");
+
+      const tWrap = document.getElementById("trainingsTableWrap");
+      tWrap.innerHTML = state.trainings.length
+        ? `<table>
+            <thead><tr><th>ID</th><th>Title</th><th>Level / Format</th><th>Duration</th><th>Stats (Ratings / Batches / Part.)</th><th>Fee</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${state.trainings.map((t) => {
+              const tSessions = state.sessions.filter((s) => s.training_id === t.id);
+              const totalMins = tSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+              const hrsLabel = tSessions.length ? (totalMins / 60).toFixed(1) + "h (" + tSessions.length + " sess)" : t.duration_hours + "h";
+              return `
+              <tr>
+                <td>${t.id}</td>
+                <td><strong>${escapeHtml(t.title)}</strong><div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(t.slug)}</div></td>
+                <td>${escapeHtml(t.level)} / ${escapeHtml(t.format)}</td>
+                <td>${t.duration_days}d / ${hrsLabel}</td>
+                <td>⭐ ${t.ttl_rating || 0} &nbsp;|&nbsp; 📦 ${t.ttl_batches || 0} &nbsp;|&nbsp; 👥 ${t.ttl_participants || 0}</td>
+                <td>${t.fee_inr > 0 ? "₹" + t.fee_inr : "Free"}</td>
+                <td><span class="badge">${escapeHtml(t.status)}</span></td>
+                <td><button class="secondary" onclick="openTrainingModal(${t.id})">Edit Details</button></td>
+              </tr>`;
+            }).join("")}</tbody></table>`
+        : `<p class="empty">No trainings yet.</p>`;
+
+      const bWrap = document.getElementById("batchesTableWrap");
+      bWrap.innerHTML = state.batches.length
+        ? `<table>
+            <thead><tr><th>Batch</th><th>Dates</th><th>Time</th><th>Seats</th><th>Meet Link</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${state.batches.map((b) => `
+              <tr>
+                <td><strong>${escapeHtml(b.batch_code)}</strong></td>
+                <td>${escapeHtml(b.start_date)} to ${escapeHtml(b.end_date)}</td>
+                <td>${escapeHtml(b.time_label)}</td>
+                <td>${b.booked_seats} / <input type="number" id="ms-${b.id}" value="${b.max_seats}" style="width:65px" /></td>
+                <td>
+                  <div class="meet-row">
+                    <input type="url" id="ml-${b.id}" value="${escapeHtml(b.meet_link || "")}" placeholder="https://meet.google.com/..." style="width:200px" />
+                    <button type="button" class="secondary" onclick="generateMeetForBatch(${b.id}, this)">Gen</button>
+                  </div>
+                </td>
+                <td>
+                  <select id="st-${b.id}">
+                    <option value="open" ${b.status === "open" ? "selected" : ""}>open</option>
+                    <option value="full" ${b.status === "full" ? "selected" : ""}>full</option>
+                    <option value="completed" ${b.status === "completed" ? "selected" : ""}>completed</option>
+                    <option value="cancelled" ${b.status === "cancelled" ? "selected" : ""}>cancelled</option>
+                  </select>
+                </td>
+                <td><button class="primary" onclick="updateBatch(${b.id})">Save</button></td>
+              </tr>`).join("")}</tbody></table>`
+        : `<p class="empty">No batches yet.</p>`;
+
+      const renderBookings = (rows) => rows.length
+        ? `<table>
+            <thead><tr><th>Ref</th><th>Training</th><th>Batch</th><th>Name</th><th>Email</th><th>Phone</th><th>Org</th><th>Status</th></tr></thead>
+            <tbody>${rows.map((bk) => `
+              <tr>
+                <td><strong>${escapeHtml(bk.booking_ref)}</strong></td>
+                <td>${escapeHtml(bk.training_title)}</td>
+                <td>${escapeHtml(bk.batch_code)}</td>
+                <td>${escapeHtml(bk.full_name)}</td>
+                <td>${escapeHtml(bk.email)}</td>
+                <td>${escapeHtml(bk.phone || "-")}</td>
+                <td>${escapeHtml(bk.organization || "-")}</td>
+                <td><span class="badge">${escapeHtml(bk.status)}</span></td>
+              </tr>`).join("")}</tbody></table>`
+        : `<p class="empty">No bookings yet.</p>`;
+
+      document.getElementById("bookingsTableWrap").innerHTML = renderBookings(state.bookings);
+      document.getElementById("recentBookingsWrap").innerHTML = renderBookings(state.bookings.slice(0, 8));
+
+      renderGenericTable("membersTableWrap", state.members, "No records found in the `members` table in graite-db.");
+      renderGenericTable("contactsTableWrap", state.contacts, "No records found in the `contacts` table in graite-db.");
+
+      if (activeTrainingId && document.getElementById("trainingModal").classList.contains("open")) {
+        renderModalChildren(activeTrainingId);
+      }
+    }
+
+    function openTrainingModal(id) {
+      activeTrainingId = id;
+      const t = state.trainings.find((x) => x.id === id);
+      if (!t) return;
+
+      document.getElementById("modalTitle").textContent = `Edit: ${t.title}`;
+      document.getElementById("etId").value = t.id;
+      document.getElementById("etTitle").value = t.title || "";
+      document.getElementById("etLevel").value = t.level || "Intermediate";
+      document.getElementById("etFormat").value = t.format || "Live Online";
+      document.getElementById("etStatus").value = t.status || "active";
+      document.getElementById("etDays").value = t.duration_days || 1;
+      document.getElementById("etHours").value = t.duration_hours || 0;
+      document.getElementById("etFee").value = t.fee_inr || 0;
+      document.getElementById("etSummary").value = t.short_summary || "";
+      document.getElementById("etPrereq").value = arrToLines(t.prerequisites);
+      document.getElementById("etNotIncl").value = arrToLines(t.not_included);
+
+      document.getElementById("modalStats").innerHTML = `
+        <div class="stat-pill"><strong>Ratings:</strong> ${t.ttl_rating || 0}</div>
+        <div class="stat-pill"><strong>Batches Run:</strong> ${t.ttl_batches || 0}</div>
+        <div class="stat-pill"><strong>Total Participants:</strong> ${t.ttl_participants || 0}</div>
+      `;
+
+      renderModalChildren(id);
+      document.getElementById("trainingModal").classList.add("open");
+    }
+
+    function renderModalChildren(id) {
+      const tSessions = state.sessions.filter((s) => s.training_id === id);
+      const totalMins = tSessions.reduce((sum, s) => sum + (Number(s.duration_minutes) || 0), 0);
+      document.getElementById("modalTotalHours").textContent = `Total: ${(totalMins / 60).toFixed(2)} hrs (${totalMins} min)`;
+      document.getElementById("sOrder").value = tSessions.length + 1;
+
+      document.getElementById("modalSessionsList").innerHTML = tSessions.length
+        ? tSessions.map((s) => `
+            <div class="item-card">
+              <div>
+                <strong>#${s.session_order} ${escapeHtml(s.title)}</strong>
+                <span class="badge muted" style="margin-left:6px;">${s.duration_minutes} min</span>
+                ${s.topics_covered?.length ? `<div style="font-size:0.82rem;margin-top:4px;"><em>Topics:</em> ${s.topics_covered.map(escapeHtml).join(" • ")}</div>` : ""}
+                ${s.training_outcomes?.length ? `<div style="font-size:0.82rem;margin-top:2px;color:var(--muted);"><em>Outcomes:</em> ${s.training_outcomes.map(escapeHtml).join(" • ")}</div>` : ""}
+              </div>
+              <button type="button" class="danger" onclick="deleteSession(${s.id})">Delete</button>
+            </div>`).join("")
+        : `<p class="empty" style="padding:4px 0;">No sessions added yet.</p>`;
+
+      const tTaglines = state.taglines.filter((tl) => tl.training_id === id);
+      document.getElementById("tlOrder").value = tTaglines.length + 1;
+
+      document.getElementById("modalTaglinesList").innerHTML = tTaglines.length
+        ? tTaglines.map((tl) => `
+            <div class="item-card">
+              <div>
+                <strong>#${tl.tag_order} ${escapeHtml(tl.tag_title)}</strong>
+                ${tl.description ? `<div style="font-size:0.82rem;margin-top:2px;color:var(--muted);">${escapeHtml(tl.description)}</div>` : ""}
+                ${tl.banner_url ? `<div style="font-size:0.78rem;margin-top:2px;"><a href="${escapeHtml(tl.banner_url)}" target="_blank">Banner Link</a></div>` : ""}
+              </div>
+              <button type="button" class="danger" onclick="deleteTagline(${tl.id})">Delete</button>
+            </div>`).join("")
+        : `<p class="empty" style="padding:4px 0;">No taglines added yet.</p>`;
+    }
+
+    function closeTrainingModal() {
+      activeTrainingId = null;
+      document.getElementById("trainingModal").classList.remove("open");
+    }
+
+    document.getElementById("editTrainingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = Number(document.getElementById("etId").value);
+      const payload = {
+        title: document.getElementById("etTitle").value,
+        level: document.getElementById("etLevel").value,
+        format: document.getElementById("etFormat").value,
+        status: document.getElementById("etStatus").value,
+        duration_days: Number(document.getElementById("etDays").value),
+        duration_hours: Number(document.getElementById("etHours").value),
+        fee_inr: Number(document.getElementById("etFee").value),
+        short_summary: document.getElementById("etSummary").value,
+        prerequisites: document.getElementById("etPrereq").value,
+        not_included: document.getElementById("etNotIncl").value,
+      };
+      const json = await apiFetch(`/api/admin/trainings/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Training details saved!");
+        loadOverview();
+      } else {
+        toast(json.error || "Error saving training");
+      }
+    });
+
+    document.getElementById("addSessionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeTrainingId) return;
+      const payload = {
+        session_order: Number(document.getElementById("sOrder").value),
+        title: document.getElementById("sTitle").value,
+        duration_minutes: Number(document.getElementById("sDuration").value),
+        topics_covered: document.getElementById("sTopics").value,
+        training_outcomes: document.getElementById("sOutcomes").value,
+      };
+      const json = await apiFetch(`/api/admin/trainings/${activeTrainingId}/sessions`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Session added!");
+        e.target.reset();
+        loadOverview();
+      } else {
+        toast(json.error || "Error adding session");
+      }
+    });
+
+    async function deleteSession(sessionId) {
+      const json = await apiFetch(`/api/admin/sessions/${sessionId}`, { method: "DELETE" });
+      if (json.ok) {
+        toast("Session deleted.");
+        loadOverview();
+      } else {
+        toast(json.error || "Error deleting session");
+      }
+    }
+
+    document.getElementById("addTaglineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeTrainingId) return;
+      const payload = {
+        tag_order: Number(document.getElementById("tlOrder").value),
+        tag_title: document.getElementById("tlTitle").value,
+        banner_url: document.getElementById("tlBanner").value,
+        description: document.getElementById("tlDesc").value,
+      };
+      const json = await apiFetch(`/api/admin/trainings/${activeTrainingId}/taglines`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Tagline added!");
+        e.target.reset();
+        loadOverview();
+      } else {
+        toast(json.error || "Error adding tagline");
+      }
+    });
+
+    async function deleteTagline(taglineId) {
+      const json = await apiFetch(`/api/admin/taglines/${taglineId}`, { method: "DELETE" });
+      if (json.ok) {
+        toast("Tagline deleted.");
+        loadOverview();
+      } else {
+        toast(json.error || "Error deleting tagline");
+      }
+    }
+
+    async function requestMeetLink(payload, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "...";
+      try {
+        const json = await apiFetch("/api/admin/generate-meet", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (!json.ok || !json.meet_link) {
+          throw new Error(json.error || "Failed to generate Meet link");
+        }
+        toast("Google Meet link generated!");
+        return {
+          meet_link: json.meet_link,
+          calendar_event_id: json.calendar_event_id || "",
+        };
+      } catch (err) {
+        toast("Error: " + err.message);
+        return null;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    async function generateMeetForForm(btn) {
+      const batchCode = document.getElementById("bCode").value.trim() || "NEW-BATCH";
+      const trainingSelect = document.getElementById("bTrainingId");
+      const title = trainingSelect.options[trainingSelect.selectedIndex]?.text || "GRAITE Training";
+      const startDate = document.getElementById("bStartDate").value;
+      const startTime = document.getElementById("bStartTime").value || "10:00";
+      const endTime = document.getElementById("bEndTime").value || "12:00";
+
+      if (!startDate) {
+        toast("Select a Start Date first.");
+        return;
+      }
+
+      const start_iso = `${startDate}T${startTime}:00+05:30`;
+      const end_iso = `${startDate}T${endTime}:00+05:30`;
+      const res = await requestMeetLink({ batch_code: batchCode, title, start_iso, end_iso }, btn);
+      if (res) {
+        document.getElementById("bMeetLink").value = res.meet_link;
+        document.getElementById("bCalendarEventId").value = res.calendar_event_id;
+      }
+    }
+
+    async function generateMeetForBatch(batchId, btn) {
+      const batch = state.batches.find((x) => x.id === batchId);
+      if (!batch) return;
+      const training = state.trainings.find((t) => t.id === batch.training_id);
+      const res = await requestMeetLink(
+        {
+          batch_code: batch.batch_code,
+          title: training?.title || "GRAITE Training",
+          start_iso: batch.start_iso,
+          end_iso: batch.end_iso,
+        },
+        btn
+      );
+      if (res) {
+        document.getElementById(`ml-${batchId}`).value = res.meet_link;
+        batch.calendar_event_id = res.calendar_event_id;
+      }
+    }
+
+    document.getElementById("trainingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("tTitle").value,
+        slug: document.getElementById("tSlug").value,
+        level: document.getElementById("tLevel").value,
+        format: document.getElementById("tFormat").value,
+        duration_days: Number(document.getElementById("tDays").value),
+        duration_hours: Number(document.getElementById("tHours").value),
+        fee_inr: Number(document.getElementById("tFee").value),
+        short_summary: document.getElementById("tSummary").value,
+        prerequisites: document.getElementById("tPrereq").value,
+        not_included: document.getElementById("tNotIncl").value,
+      };
+      const json = await apiFetch("/api/admin/trainings", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Training created!");
+        e.target.reset();
+        loadOverview();
+      } else {
+        toast(json.error || "Error creating training");
+      }
+    });
+
+    document.getElementById("batchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const startDate = document.getElementById("bStartDate").value;
+      const endDate = document.getElementById("bEndDate").value;
+      const startTime = document.getElementById("bStartTime").value;
+      const endTime = document.getElementById("bEndTime").value;
+      const payload = {
+        training_id: Number(document.getElementById("bTrainingId").value),
+        batch_code: document.getElementById("bCode").value,
+        start_date: startDate,
+        end_date: endDate,
+        time_label: `${formatTime12(startTime)} - ${formatTime12(endTime)} IST`,
+        start_iso: `${startDate}T${startTime}:00+05:30`,
+        end_iso: `${endDate}T${endTime}:00+05:30`,
+        max_seats: Number(document.getElementById("bMaxSeats").value),
+        meet_link: document.getElementById("bMeetLink").value,
+        calendar_event_id: document.getElementById("bCalendarEventId").value,
+      };
+      const json = await apiFetch("/api/admin/batches", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Batch created!");
+        e.target.reset();
+        document.getElementById("bCalendarEventId").value = "";
+        loadOverview();
+      } else {
+        toast(json.error || "Error creating batch");
+      }
+    });
+
+    async function updateBatch(id) {
+      const batch = state.batches.find((x) => x.id === id);
+      const payload = {
+        max_seats: Number(document.getElementById(`ms-${id}`).value),
+        meet_link: document.getElementById(`ml-${id}`).value,
+        calendar_event_id: batch?.calendar_event_id || "",
+        status: document.getElementById(`st-${id}`).value,
+      };
+      const json = await apiFetch(`/api/admin/batches/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      if (json.ok) {
+        toast("Batch updated!");
+        loadOverview();
+      } else {
+        toast(json.error || "Update failed");
+      }
+    }
+
+    function exportBookingsCSV() {
+      if (!state.bookings.length) return toast("No bookings to export");
+      const headers = ["booking_ref", "training_title", "batch_code", "full_name", "email", "phone", "organization", "membership_id", "status", "created_at"];
+      const csv = [
+        headers.join(","),
+        ...state.bookings.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")),
+      ].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "graite-bookings.csv";
+      a.click();
+    }
+
+    if (adminKey) {
+      loadOverview()
+        .then(() => {
+          document.getElementById("loginScreen").style.display = "none";
+          document.getElementById("app").classList.add("active");
+        })
+        .catch(() => logout());
+    }
+  </script>
+</body>
+</html>

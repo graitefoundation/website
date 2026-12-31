@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trainings & Workshops — GRAITE Foundation</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header { margin-bottom: 32px; }
+    header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 1.05rem; }
+
+    #status {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    /* Clean Catalog Grid (No batches on cards) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      border-color: #93c5fd;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .badge.free { background: var(--success-bg); color: var(--success-text); }
+    .badge.muted { background: #f1f5f9; color: var(--muted); }
+
+    .card h2 { font-size: 1.25rem; margin-bottom: 8px; }
+    .card p.summary {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { background: #cbd5e1; cursor: not-allowed; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+
+    /* Backdrops & Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    #bookingModal { z-index: 200; }
+
+    .detail-modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+    }
+    .detail-header {
+      padding: 22px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .detail-header h2 { font-size: 1.45rem; margin-bottom: 6px; }
+    .close-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .tab-btn:hover { background: transparent; color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .detail-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Taglines */
+    .tagline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .tagline-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .tagline-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+    .tagline-card .t-body { padding: 12px; }
+    .tagline-card h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .tagline-card p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Bullet Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .info-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+    .info-box h4 { font-size: 0.95rem; margin-bottom: 10px; }
+    .info-box ul { padding-left: 18px; font-size: 0.9rem; color: var(--muted); }
+    .info-box li { margin-bottom: 6px; }
+
+    /* Sessions */
+    .session-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .session-top h4 { font-size: 1rem; }
+    .session-card ul { padding-left: 18px; font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .session-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text); margin-top: 8px; }
+
+    /* Batches inside modal */
+    .batch {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+    }
+    .batch-info strong { display: block; font-size: 0.95rem; }
+    .batch-info span { display: block; font-size: 0.85rem; color: var(--muted); }
+    .seats { font-weight: 600; color: var(--success-text) !important; }
+    .seats.full { color: var(--danger-text) !important; }
+
+    /* Booking Modal */
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 { font-size: 1.2rem; margin-bottom: 4px; }
+    .modal .sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .alert { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .alert.success { display: block; background: var(--success-bg); color: var(--success-text); }
+    .alert.error { display: block; background: var(--danger-bg); color: var(--danger-text); }
+    .empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
+
+    /* Pro Booking Modal */
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 0;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+      animation: modalPop 0.18s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .bk-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .bk-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .bk-header h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; line-height: 1.25; }
+    .bk-header .sub { font-size: 0.84rem; color: #cbd5e1; margin: 0; }
+    .bk-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .bk-close:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .bk-body { padding: 24px; }
+    .bk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .bk-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 520px) {
+      .bk-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .field input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .bk-trust {
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .alert { margin-top: 14px; padding: 11px 13px; border-radius: 9px; font-size: 0.86rem; display: none; }
+    .alert.error { display: block; background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Confirmed Pass State */
+    .bk-success {
+      display: none;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+    .bk-success.show { display: block; }
+    .bk-check {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 1.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .bk-success h4 { font-size: 1.3rem; color: var(--text); margin-bottom: 4px; }
+    .bk-success p.lead { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+    .bk-ticket {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+    .bk-ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .bk-ticket-row:last-child { border-bottom: none; }
+    .bk-ticket-row span { color: var(--muted); }
+    .bk-ticket-row strong { color: var(--text); font-weight: 600; }
+    .bk-meet-btn {
+      display: inline-block;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .bk-meet-btn:hover { background: var(--primary-hover); }
+    .empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>GRAITE Foundation Trainings</h1>
+      <p>Live, hands-on technical workshops and cohort-based programs. Click any training to view the full syllabus, highlights, and upcoming batches.</p>
+    </header>
+
+    <div id="status">Loading available trainings...</div>
+    <div id="trainingsGrid" class="grid" style="display:none;"></div>
+  </div>
+
+  <!-- Training Details Modal (Tabbed) -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="detail-modal">
+      <div class="detail-header">
+        <div>
+          <div class="badges" id="dmBadges"></div>
+          <h2 id="dmTitle"></h2>
+          <div id="dmStats" style="font-size:0.85rem; color:var(--muted);"></div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeDetailModal()">✕ Close</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+        <button type="button" class="tab-btn" onclick="switchTab('curriculum', this)">Curriculum</button>
+        <button type="button" class="tab-btn" onclick="switchTab('batches', this)">Batches & Book</button>
+      </div>
+
+      <div class="detail-body">
+        <div id="tab-overview" class="tab-panel active"></div>
+        <div id="tab-curriculum" class="tab-panel"></div>
+        <div id="tab-batches" class="tab-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="bk-header">
+        <div>
+          <div class="bk-eyebrow">Seat Reservation</div>
+          <h3 id="modalTitle">Book Your Seat</h3>
+          <p id="modalSub" class="sub"></p>
+        </div>
+        <button type="button" class="bk-close" onclick="closeBookingModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="bk-body">
+        <!-- Stage 1: Clean 2-Column Form -->
+        <form id="bookingForm">
+          <input type="hidden" id="batchId" />
+          <div class="bk-grid">
+            <div class="field full">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" required placeholder="e.g., Priya Sharma" />
+            </div>
+            <div class="field">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" required placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" placeholder="+91 98XXXXXXXX" />
+            </div>
+            <div class="field">
+              <label for="organization">Organization / College</label>
+              <input type="text" id="organization" placeholder="Optional" />
+            </div>
+            <div class="field">
+              <label for="membershipId">GRAITE Membership ID</label>
+              <input type="text" id="membershipId" placeholder="Optional" />
+            </div>
+          </div>
+
+          <div class="bk-trust">
+            <span>📅</span>
+            <span>Instant confirmation email &amp; Google Calendar invite with Meet link sent upon booking.</span>
+          </div>
+
+          <div id="formAlert" class="alert"></div>
+
+          <div class="actions">
+            <button type="button" class="secondary" onclick="closeBookingModal()">Cancel</button>
+            <button type="submit" id="submitBtn">Reserve My Seat →</button>
+          </div>
+        </form>
+
+        <!-- Stage 2: Confirmed Seat Pass -->
+        <div id="bookingSuccess" class="bk-success">
+          <div class="bk-check">✓</div>
+          <h4 id="successHeading">Booking Confirmed!</h4>
+          <p class="lead" id="successSub">Your seat is locked in. Check your email for the Google Calendar invite.</p>
+
+          <div class="bk-ticket">
+            <div class="bk-ticket-row"><span>Reference ID</span><strong id="ticketRef"></strong></div>
+            <div class="bk-ticket-row"><span>Program</span><strong id="ticketProgram"></strong></div>
+            <div class="bk-ticket-row"><span>Schedule</span><strong id="ticketSchedule"></strong></div>
+            <div class="bk-ticket-row"><span>Attendee</span><strong id="ticketEmail"></strong></div>
+          </div>
+
+          <a id="ticketMeetBtn" class="bk-meet-btn" href="#" target="_blank" rel="noopener" style="display:none;">
+            Join Google Meet Link ↗
+          </a>
+          <button type="button" class="secondary" style="width:100%;" onclick="closeBookingModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_BASE = "https://graite-trainings-api.graitefoundation.workers.dev";
+    let allTrainings = [];
+    let activeTrainingId = null;
+
+    const statusEl = document.getElementById("status");
+    const gridEl = document.getElementById("trainingsGrid");
+    const detailModal = document.getElementById("detailModal");
+    const bookingModal = document.getElementById("bookingModal");
+    const formEl = document.getElementById("bookingForm");
+    const alertEl = document.getElementById("formAlert");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadTrainings() {
+      try {
+        const res = await fetch(`${API_BASE}/api/trainings`);
+        const json = await res.json();
+
+        if (!json.ok || !json.trainings.length) {
+          statusEl.textContent = "No active trainings are open right now. Check back soon!";
+          return;
+        }
+
+        allTrainings = json.trainings;
+
+        gridEl.innerHTML = allTrainings.map((t) => {
+          const feeLabel = t.fee_inr > 0 ? `₹${t.fee_inr}` : "Free";
+          const hrs = t.total_hours || t.duration_hours || 0;
+          const openBatches = (t.batches || []).filter((b) => b.status === "open" && b.seats_left > 0).length;
+
+          return `
+            <article class="card" onclick="openDetailModal(${t.id})">
+              <div>
+                <div class="badges">
+                  <span class="badge">${escapeHtml(t.level)}</span>
+                  <span class="badge">${escapeHtml(t.format)}</span>
+                  <span class="badge ${t.fee_inr === 0 ? "free" : ""}">${feeLabel}</span>
+                </div>
+                <h2>${escapeHtml(t.title)}</h2>
+                <p class="summary">${escapeHtml(t.short_summary || "")}</p>
+              </div>
+              <div>
+                <div class="card-stats">
+                  <span>⏱ ${hrs} hrs</span>
+                  <span>📦 ${t.ttl_batches || 0} batches</span>
+                  <span>👥 ${t.ttl_participants || 0} learners</span>
+                  <span>⭐ ${t.ttl_rating || 0}</span>
+                </div>
+                <div class="card-footer">
+                  <span>${openBatches > 0 ? `${openBatches} open batch${openBatches > 1 ? "es" : ""}` : "View syllabus"}</span>
+                  <span>View Details →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        statusEl.style.display = "none";
+        gridEl.style.display = "grid";
+
+        if (activeTrainingId && detailModal.classList.contains("open")) {
+          renderDetailContent(activeTrainingId);
+        }
+      } catch (err) {
+        statusEl.textContent = "Could not load trainings right now. Please try again later.";
+      }
+    }
+
+    function openDetailModal(trainingId) {
+      activeTrainingId = trainingId;
+      renderDetailContent(trainingId);
+      switchTab("overview", document.querySelector(".tab-btn"));
+      detailModal.classList.add("open");
+    }
+
+    function closeDetailModal() {
+      activeTrainingId = null;
+      detailModal.classList.remove("open");
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+    }
+
+    function renderDetailContent(trainingId) {
+      const t = allTrainings.find((x) => x.id === trainingId);
+      if (!t) return;
+
+      const feeLabel = t.fee_inr > 0 ? `₹${t.fee_inr}` : "Free";
+      const hrs = t.total_hours || t.duration_hours || 0;
+
+      document.getElementById("dmBadges").innerHTML = `
+        <span class="badge">${escapeHtml(t.level)}</span>
+        <span class="badge">${escapeHtml(t.format)}</span>
+        <span class="badge ${t.fee_inr === 0 ? "free" : ""}">${feeLabel}</span>
+      `;
+      document.getElementById("dmTitle").textContent = t.title;
+      document.getElementById("dmStats").textContent =
+        `${t.duration_days} days · ${hrs} total hours · ${t.ttl_batches || 0} batches run · ${t.ttl_participants || 0} participants · ${t.ttl_rating || 0} ratings`;
+
+      // Overview Tab
+      const taglinesHtml = (t.taglines || []).length
+        ? `<div class="tagline-grid">
+            ${t.taglines.map((tl) => `
+              <div class="tagline-card">
+                ${tl.banner_url ? `<img src="${escapeHtml(tl.banner_url)}" alt="${escapeHtml(tl.tag_title)}" />` : ""}
+                <div class="t-body">
+                  <h4>${escapeHtml(tl.tag_title)}</h4>
+                  ${tl.description ? `<p>${escapeHtml(tl.description)}</p>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
+
+      const prereqHtml = (t.prerequisites || []).length
+        ? `<ul>${t.prerequisites.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`
+        : `<p class="empty">No special prerequisites required.</p>`;
+
+      const notInclHtml = (t.not_included || []).length
+        ? `<ul>${t.not_included.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`
+        : `<p class="empty">Not specified.</p>`;
+
+      document.getElementById("tab-overview").innerHTML = `
+        <p style="font-size:0.98rem; color:var(--text);">${escapeHtml(t.short_summary || "")}</p>
+        ${taglinesHtml}
+        <div class="two-col">
+          <div class="info-box">
+            <h4>Prerequisites</h4>
+            ${prereqHtml}
+          </div>
+          <div class="info-box">
+            <h4>What is Not Included</h4>
+            ${notInclHtml}
+          </div>
+        </div>
+      `;
+
+      // Curriculum Tab
+      const sessions = t.sessions || [];
+      document.getElementById("tab-curriculum").innerHTML = sessions.length
+        ? `<p style="margin-bottom:14px; font-size:0.9rem; color:var(--muted);">
+             <strong>${sessions.length} session${sessions.length > 1 ? "s" : ""}</strong> · Total Duration: <strong>${hrs} hours</strong>
+           </p>
+           ${sessions.map((s) => `
+             <div class="session-card">
+               <div class="session-top">
+                 <h4>Session ${s.session_order}: ${escapeHtml(s.title)}</h4>
+                 <span class="badge muted">${s.duration_minutes} min</span>
+               </div>
+               ${(s.topics_covered || []).length
+                 ? `<div class="session-label">Topics Covered</div>
+                    <ul>${s.topics_covered.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+                 : ""}
+               ${(s.training_outcomes || []).length
+                 ? `<div class="session-label">Training Outcomes</div>
+                    <ul>${s.training_outcomes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+                 : ""}
+             </div>
+           `).join("")}`
+        : `<p class="empty">Detailed session-by-session curriculum will be published soon.</p>`;
+
+      // Batches & Book Tab
+      const batches = t.batches || [];
+      document.getElementById("tab-batches").innerHTML = batches.length
+        ? batches.map((b) => {
+            const isFull = b.status !== "open" || b.seats_left <= 0;
+            return `
+              <div class="batch">
+                <div class="batch-info">
+                  <strong>${escapeHtml(b.batch_code)}</strong>
+                  <span>${escapeHtml(b.start_date)} to ${escapeHtml(b.end_date)}</span>
+                  <span>${escapeHtml(b.time_label)}</span>
+                  <span class="seats ${isFull ? "full" : ""}">
+                    ${isFull ? "Batch Full" : `${b.seats_left} seats left`}
+                  </span>
+                </div>
+                <button
+                  ${isFull ? "disabled" : ""}
+                  onclick='openBookingModal(${b.id}, ${JSON.stringify(t.title)}, ${JSON.stringify(b.batch_code + " · " + b.start_date + " (" + b.time_label + ")")})'>
+                  ${isFull ? "Full" : "Book Seat"}
+                </button>
+              </div>
+            `;
+          }).join("")
+        : `<p class="empty">No upcoming batches scheduled yet. Check back soon!</p>`;
+    }
+
+
+
+    function openBookingModal(batchId, title, subtitle) {
+      document.getElementById("batchId").value = batchId;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalSub").textContent = subtitle;
+      document.getElementById("bookingSuccess").classList.remove("show");
+      formEl.style.display = "block";
+      alertEl.className = "alert";
+      alertEl.textContent = "";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Reserve My Seat →";
+      bookingModal.classList.add("open");
+    }
+
+    function closeBookingModal() {
+      bookingModal.classList.remove("open");
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Reserving...";
+      alertEl.className = "alert";
+
+      const payload = {
+        batchId: Number(document.getElementById("batchId").value),
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        organization: document.getElementById("organization").value.trim(),
+        membershipId: document.getElementById("membershipId").value.trim(),
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/trainings/book`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+
+        if (json.ok) {
+          document.getElementById("successHeading").textContent = json.duplicate
+            ? "Already Registered"
+            : "Booking Confirmed!";
+          document.getElementById("successSub").textContent = json.message;
+          document.getElementById("ticketRef").textContent = json.bookingRef;
+          document.getElementById("ticketProgram").textContent =
+            document.getElementById("modalTitle").textContent;
+          document.getElementById("ticketSchedule").textContent =
+            document.getElementById("modalSub").textContent;
+          document.getElementById("ticketEmail").textContent = payload.email;
+
+          const meetBtn = document.getElementById("ticketMeetBtn");
+          if (json.meetLink) {
+            meetBtn.href = json.meetLink;
+            meetBtn.style.display = "inline-block";
+          } else {
+            meetBtn.style.display = "none";
+          }
+
+          formEl.style.display = "none";
+          document.getElementById("bookingSuccess").classList.add("show");
+          loadTrainings();
+        } else {
+          alertEl.className = "alert error";
+          alertEl.textContent = json.error || "Could not complete booking.";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Reserve My Seat →";
+        }
+      } catch {
+        alertEl.className = "alert error";
+        alertEl.textContent = "Network error. Please try again.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Reserve My Seat →";
+      }
+    });
+
+    loadTrainings();
+  </script>
+</body>
+</html>

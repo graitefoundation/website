@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { file: "index.html", href: "index.html", label: "Home" },
     { file: "research.html", href: "index.html?page=research.html", label: "Research" },
     { file: "education.html", href: "index.html?page=education.html", label: "Education" },
+    { file: "trainings.html", href: "index.html?page=trainings.html", label: "Trainings" },
     { file: "projects.html", href: "index.html?page=projects.html", label: "Projects" },
     { file: "about.html", href: "index.html?page=about.html", label: "About" },
     { file: "governance.html", href: "index.html?page=governance.html", label: "Governance" },

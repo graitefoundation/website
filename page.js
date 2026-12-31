@@ -6,6 +6,7 @@
     "home.html": "GRAITE — Global Research in AI Technologies & Engineering",
     "research.html": "Research across boundaries | GRAITE",
     "education.html": "Education, Trainings and Capacity Building | GRAITE",
+    "trainings.html": "Trainings and Capacity Building | GRAITE",
     "projects.html": "Applied R&D and development | GRAITE",
     "about.html": "About | GRAITE",
     "governance.html": "Leadership and Governance | GRAITE",
@@ -15,6 +16,7 @@
     "privacy.html": "Privacy  | GRAITE",
     "terms.html": "Terms  | GRAITE",
     "legal.html": "Legal  | GRAITE",
+    "admin.html": "Admin  | GRAITE",
   };
 
   function setActiveLink(pageFile) {
